@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A0E1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Futtaim KPI">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Futtaim Residential — KPI Command Center</title>
+<script src="chart.umd.js"></script>
+<style>
+@font-face{font-family:'Syne';font-weight:400 800;font-style:normal;
+  src:local('Arial Black'),local('Arial'),local('sans-serif')}
+</style>
+
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Core palette — deep slate + electric blue + warm accent */
+  --ink:#0A0E1A;
+  --ink2:#111827;
+  --surface:#141B2D;
+  --surface2:#1C2438;
+  --surface3:#232E44;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+
+  --blue:#3B82F6;
+  --blue-glow:rgba(59,130,246,0.25);
+  --cyan:#06B6D4;
+  --green:#10B981;
+  --amber:#F59E0B;
+  --red:#EF4444;
+  --purple:#8B5CF6;
+  --pink:#EC4899;
+
+  --text:#F1F5F9;
+  --text2:#94A3B8;
+  --text3:#64748B;
+
+  --radius:14px;
+  --radius-sm:9px;
+  --shadow:0 4px 24px rgba(0,0,0,0.35);
+  --shadow-glow:0 0 40px rgba(59,130,246,0.12);
+}
+
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--ink);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+
+/* Subtle grid background */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,0.03) 1px,transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;z-index:0;
+}
+
+.wrap{max-width:1600px;margin:0 auto;padding:24px 28px;position:relative;z-index:1}
+
+/* ══════════════ HEADER ══════════════ */
+.hdr{
+  background:linear-gradient(135deg,var(--surface2) 0%,var(--surface3) 100%);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:24px 32px;
+  margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--shadow),var(--shadow-glow);
+}
+.hdr::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hdr-logo{display:flex;align-items:center;gap:14px}
+.hdr-icon{
+  width:46px;height:46px;border-radius:12px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;
+  box-shadow:0 0 20px rgba(59,130,246,0.4);
+}
+.hdr h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.3px}
+.hdr-sub{font-size:12px;color:var(--text2);margin-top:3px}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.badge{font-size:11px;font-weight:600;padding:6px 14px;border-radius:30px;white-space:nowrap;letter-spacing:0.3px}
+.badge-week{background:rgba(59,130,246,0.15);color:#93C5FD;border:1px solid rgba(59,130,246,0.3)}
+.badge-saved{background:rgba(16,185,129,0.15);color:#6EE7B7;border:1px solid rgba(16,185,129,0.3);transition:opacity .4s}
+.badge-saved.hidden{opacity:0;pointer-events:none}
+.badge-live{
+  background:rgba(239,68,68,0.15);color:#FCA5A5;border:1px solid rgba(239,68,68,0.3);
+  display:flex;align-items:center;gap:5px;
+}
+.badge-live::before{content:'';width:7px;height:7px;border-radius:50%;background:#EF4444;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{opacity:.7;box-shadow:0 0 0 5px transparent}}
+
+/* ══════════════ CONTROL BAR ══════════════ */
+.top-bar{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 20px;
+  margin-bottom:16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  box-shadow:var(--shadow);
+}
+.top-bar label{font-size:12px;color:var(--text2);font-weight:500;white-space:nowrap}
+.top-bar input[type=text]{
+  font-size:13px;font-weight:500;
+  padding:8px 14px;
+  border:1px solid var(--border2);
+  border-radius:var(--radius-sm);
+  color:var(--text);
+  background:var(--surface2);
+  width:220px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.top-bar input[type=text]:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px var(--blue-glow);
+}
+
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:'DM Sans',sans-serif;
+  font-size:12px;font-weight:600;
+  padding:8px 16px;
+  border-radius:var(--radius-sm);
+  border:none;cursor:pointer;
+  transition:all .18s;white-space:nowrap;
+  letter-spacing:0.2px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blue),#2563EB);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(59,130,246,0.35);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(59,130,246,0.45)}
+.btn-success{
+  background:linear-gradient(135deg,var(--green),#059669);
+  color:#fff;
+  box-shadow:0 4px 12px rgba(16,185,129,0.3);
+}
+.btn-success:hover{transform:translateY(-1px)}
+.btn-ghost{
+  background:var(--surface2);color:var(--text2);
+  border:1px solid var(--border2);
+}
+.btn-ghost:hover{background:var(--surface3);color:var(--text)}
+.btn-danger{
+  background:rgba(239,68,68,0.1);color:#FCA5A5;
+  border:1px solid rgba(239,68,68,0.25);
+}
+.btn-danger:hover{background:rgba(239,68,68,0.18)}
+
+/* ══════════════ HISTORY ══════════════ */
+.history-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 22px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.history-panel h3{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;font-family:'Syne',sans-serif}
+.history-table{width:100%;border-collapse:collapse;font-size:12px}
+.history-table th{
+  text-align:left;padding:8px 12px;
+  background:var(--surface2);color:var(--text2);
+  font-weight:600;border-bottom:1px solid var(--border);
+  font-size:11px;text-transform:uppercase;letter-spacing:0.5px;
+}
+.history-table th:first-child{border-radius:8px 0 0 8px}
+.history-table th:last-child{border-radius:0 8px 8px 0}
+.history-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.history-table tr:hover td{background:rgba(59,130,246,0.05)}
+.history-table tr:last-child td{border-bottom:none}
+.load-btn{font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;font-weight:600;transition:color .15s}
+.load-btn:hover{color:#93C5FD}
+.del-btn{font-size:11px;color:var(--red);cursor:pointer;background:none;border:none;margin-left:8px;transition:opacity .15s}
+.del-btn:hover{opacity:.7}
+.empty-hist{font-size:13px;color:var(--text3);text-align:center;padding:20px}
+
+/* ══════════════ EDITOR ══════════════ */
+.editor{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 24px;
+  margin-bottom:20px;
+  box-shadow:var(--shadow);
+}
+.editor-head{margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.editor-head-left h2{
+  font-family:'Syne',sans-serif;
+  font-size:15px;font-weight:700;color:var(--text)
+}
+.editor-head-left p{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* Compound tabs for editor */
+.comp-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.comp-tab{
+  padding:7px 18px;
+  border-radius:30px;
+  font-size:12px;font-weight:600;
+  cursor:pointer;
+  border:1px solid var(--border2);
+  background:var(--surface2);
+  color:var(--text2);
+  transition:all .15s;
+}
+.comp-tab:hover{background:var(--surface3);color:var(--text)}
+.comp-tab.active{
+  background:linear-gradient(135deg,var(--blue),#2563EB);
+  color:#fff;border-color:transparent;
+  box-shadow:0 4px 12px rgba(59,130,246,0.3);
+}
+.comp-tab.green.active{background:linear-gradient(135deg,var(--green),#059669);box-shadow:0 4px 12px rgba(16,185,129,0.3)}
+.comp-tab.amber.active{background:linear-gradient(135deg,var(--amber),#D97706);box-shadow:0 4px 12px rgba(245,158,11,0.3)}
+.comp-tab.purple.active{background:linear-gradient(135deg,var(--purple),#7C3AED);box-shadow:0 4px 12px rgba(139,92,246,0.3)}
+.comp-tab.cyan.active{background:linear-gradient(135deg,var(--cyan),#0891B2);box-shadow:0 4px 12px rgba(6,182,212,0.3)}
+
+.comp-section{display:none}
+.comp-section.active{display:block}
+
+.esecs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.esec{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.esec-title{
+  font-size:10px;font-weight:700;
+  color:var(--blue);
+  text-transform:uppercase;letter-spacing:.1em;
+  margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;
+}
+.ir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ir1{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:8px}
+.ig{display:flex;flex-direction:column;gap:4px}
+.ig label{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:0.2px}
+.ig input{
+  font-size:13px;font-weight:600;
+  padding:8px 11px;
+  border:1.5px solid var(--border2);
+  border-radius:8px;
+  background:var(--surface3);
+  color:var(--text);
+  width:100%;
+  transition:border-color .18s,box-shadow .18s,background .18s;
+}
+.ig input:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px var(--blue-glow);
+  background:rgba(59,130,246,0.05);
+}
+.ig input.dirty{border-color:var(--amber);background:rgba(245,158,11,0.07)}
+
+.editor-footer{
+  display:flex;align-items:center;gap:12px;
+  margin-top:16px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--border);
+}
+.auto-note{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px}
+
+/* ══════════════ KPI GRID ══════════════ */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:20px}
+.kpi-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 18px 16px;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+  transition:transform .2s,box-shadow .2s;
+  cursor:default;
+}
+.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow),0 8px 30px rgba(0,0,0,0.2)}
+.kpi-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  border-radius:var(--radius) var(--radius) 0 0;
+  background:var(--blue);
+}
+.kpi-card.g::before{background:var(--green)}
+.kpi-card.y::before{background:var(--amber)}
+.kpi-card.r::before{background:var(--red)}
+.kpi-card::after{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:90px;height:90px;border-radius:50%;
+  background:var(--blue-glow);
+  pointer-events:none;
+}
+.kpi-card.g::after{background:rgba(16,185,129,0.1)}
+.kpi-card.y::after{background:rgba(245,158,11,0.1)}
+.kpi-card.r::after{background:rgba(239,68,68,0.1)}
+
+.kpi-lbl{font-size:10px;color:var(--text3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.kpi-st{font-size:11px;margin-top:6px;font-weight:700;display:flex;align-items:center;gap:4px}
+.kpi-st.g{color:var(--green)}.kpi-st.y{color:var(--amber)}.kpi-st.r{color:var(--red)}
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ══════════════ CHARTS ══════════════ */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.cc{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 20px;
+  box-shadow:var(--shadow);
+}
+.ct{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--text)}
+.cs{font-size:11px;color:var(--text3);margin-top:3px;margin-bottom:12px}
+.cleg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.cleg span{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);font-weight:500}
+.lsq{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ══════════════ DATA TABLE ══════════════ */
+.data-table-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px 22px;
+  margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.data-table-card h3{
+  font-family:'Syne',sans-serif;
+  font-size:13px;font-weight:700;color:var(--text);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.dtable{width:100%;border-collapse:collapse;font-size:12px}
+.dtable thead tr{border-bottom:1px solid var(--border2)}
+.dtable th{
+  background:var(--surface2);color:var(--text2);
+  padding:10px 14px;text-align:left;
+  font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;
+}
+.dtable th:first-child{border-radius:8px 0 0 8px}
+.dtable th:last-child{border-radius:0 8px 8px 0}
+.dtable th:not(:first-child){text-align:center}
+.dtable td{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:var(--text)}
+.dtable td:not(:first-child){text-align:center;font-weight:600}
+.dtable tr:hover td{background:rgba(59,130,246,0.04)}
+.dtable tr:last-child td{border-bottom:none;font-weight:700;background:rgba(59,130,246,0.06);color:var(--blue)}
+.dtable .total-col{font-weight:700;color:var(--cyan)}
+
+/* ══════════════ SECTION DIVIDER ══════════════ */
+.section-label{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;margin-top:6px;
+}
+.section-label span{
+  font-family:'Syne',sans-serif;
+  font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:1px;
+  color:var(--text3);
+}
+.section-label::before,.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ══════════════ TREND ══════════════ */
+#trendSection{margin-bottom:16px}
+
+/* ══════════════ FOOTER ══════════════ */
+.footer{
+  text-align:center;font-size:11px;color:var(--text3);
+  padding:14px 0 8px;
+  border-top:1px solid var(--border);
+  margin-top:8px;
+}
+.footer-badges{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+.footer-badge{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* ══════════════ MODAL ══════════════ */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{
+  background:var(--surface2);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:28px;
+  max-width:420px;width:90%;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.modal h3{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.modal p{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.7}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+
+/* ══════════════ STATS BANNER ══════════════ */
+.stats-banner{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+  margin-bottom:20px;
+}
+.stat-mini{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  box-shadow:var(--shadow);
+}
+.stat-mini-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+}
+.stat-mini-icon.blue{background:rgba(59,130,246,0.15)}
+.stat-mini-icon.green{background:rgba(16,185,129,0.15)}
+.stat-mini-icon.amber{background:rgba(245,158,11,0.15)}
+.stat-mini-icon.red{background:rgba(239,68,68,0.15)}
+.stat-mini-label{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.stat-mini-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;color:var(--text);line-height:1.2}
+
+/* ══════════════ RESPONSIVE ══════════════ */
+@media(max-width:1100px){.grid2,.grid3{grid-template-columns:1fr 1fr}.stats-banner{grid-template-columns:1fr 1fr}}
+@media(max-width:750px){
+  .wrap{padding:12px}
+  .grid2,.grid3,.stats-banner{grid-template-columns:1fr}
+  .esecs{grid-template-columns:1fr}
+  .hdr{padding:16px 18px}
+  .kpi-val{font-size:22px}
+}
+
+/* ══════════════ SCROLLBAR ══════════════ */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ══════════════ ANIMATION ══════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.kpi-card{animation:fadeUp .4s ease both}
+.kpi-card:nth-child(1){animation-delay:.05s}
+.kpi-card:nth-child(2){animation-delay:.1s}
+.kpi-card:nth-child(3){animation-delay:.15s}
+.kpi-card:nth-child(4){animation-delay:.2s}
+.kpi-card:nth-child(5){animation-delay:.25s}
+.kpi-card:nth-child(6){animation-delay:.3s}
+.kpi-card:nth-child(7){animation-delay:.35s}
+.kpi-card:nth-child(8){animation-delay:.4s}
+.kpi-card:nth-child(9){animation-delay:.45s}
+.kpi-card:nth-child(10){animation-delay:.5s}
+</style>
+<style>
+/* ══════════ AUTH SYSTEM ══════════ */
+#authOverlay{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+#authOverlay.hidden{display:none}
+.auth-box{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:40px 36px;
+  width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 80px rgba(59,130,246,0.08);
+  position:relative;overflow:hidden;
+}
+.auth-box::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,rgba(59,130,246,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-icon{
+  width:60px;height:60px;border-radius:16px;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin:0 auto 14px;
+  box-shadow:0 0 30px rgba(59,130,246,0.4);
+}
+.auth-logo h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text)}
+.auth-logo p{font-size:12px;color:var(--text2);margin-top:4px}
+.auth-tabs{display:flex;gap:6px;margin-bottom:24px;background:var(--surface2);border-radius:10px;padding:4px}
+.auth-tab{
+  flex:1;text-align:center;padding:8px;border-radius:8px;
+  font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text2);
+}
+.auth-tab.active{background:var(--blue);color:#fff;box-shadow:0 2px 10px rgba(59,130,246,0.4)}
+.auth-field{margin-bottom:16px}
+.auth-field label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.auth-field input{
+  width:100%;padding:11px 14px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--radius-sm);color:var(--text);font-size:14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.auth-field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-glow)}
+.auth-btn{
+  width:100%;padding:13px;border:none;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;
+  margin-top:8px;letter-spacing:.3px;
+}
+.auth-btn-primary{
+  background:linear-gradient(135deg,var(--blue),#2563EB);color:#fff;
+  box-shadow:0 4px 16px rgba(59,130,246,0.4);
+}
+.auth-btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(59,130,246,0.5)}
+.auth-btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.auth-msg{
+  padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;
+  margin-bottom:14px;display:none;
+}
+.auth-msg.error{background:rgba(239,68,68,0.1);color:#FCA5A5;border:1px solid rgba(239,68,68,0.25);display:block}
+.auth-msg.success{background:rgba(16,185,129,0.1);color:#6EE7B7;border:1px solid rgba(16,185,129,0.25);display:block}
+.auth-msg.info{background:rgba(59,130,246,0.1);color:#93C5FD;border:1px solid rgba(59,130,246,0.25);display:block}
+
+/* ── PENDING SCREEN ── */
+#pendingScreen{display:none;text-align:center;padding:20px 0}
+#pendingScreen .pending-icon{font-size:48px;margin-bottom:16px}
+#pendingScreen h3{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+#pendingScreen p{font-size:13px;color:var(--text2);line-height:1.6}
+#pendingScreen .pending-id{
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:8px;padding:10px 16px;margin:16px 0;
+  font-family:monospace;font-size:14px;color:var(--cyan);
+  word-break:break-all;
+}
+
+/* ── ADMIN PANEL ── */
+#adminPanel{
+  position:fixed;inset:0;z-index:8888;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:30px 20px;overflow-y:auto;
+}
+#adminPanel.open{display:flex}
+.admin-box{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:20px;width:100%;max-width:780px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+  padding:32px;margin:auto;
+}
+.admin-box h2{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
+.admin-box .admin-sub{font-size:12px;color:var(--text2);margin-bottom:24px}
+.admin-section{margin-bottom:28px}
+.admin-section h3{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px}
+.admin-grid .auth-field{margin-bottom:0}
+.admin-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.admin-table th{text-align:left;padding:8px 12px;background:var(--surface2);color:var(--text2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.admin-table th:first-child{border-radius:8px 0 0 8px}
+.admin-table th:last-child{border-radius:0 8px 8px 0}
+.admin-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+.admin-table tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.s-active{background:rgba(16,185,129,0.15);color:#6EE7B7}
+.s-pending{background:rgba(245,158,11,0.15);color:#FCD34D}
+.s-rejected{background:rgba(239,68,68,0.15);color:#FCA5A5}
+.admin-close{float:right;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:0;line-height:1}
+.admin-close:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ AUTH OVERLAY ══════════ -->
+<div id="authOverlay">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-icon">🏢</div>
+      <h2>Futtaim KPI</h2>
+      <p>CFC Command Center — Staff Access</p>
+    </div>
+    <!-- Login / Register tabs -->
+    <div class="auth-tabs" id="authTabs">
+      <div class="auth-tab active" onclick="showAuthTab('login')">Sign In</div>
+      <div class="auth-tab" onclick="showAuthTab('register')">Request Access</div>
+    </div>
+    <div id="authMsg" class="auth-msg"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="auth-field"><label>Email</label><input type="email" id="loginEmail" placeholder="your@email.com"></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"></div>
+      <button class="auth-btn auth-btn-primary" onclick="doLogin()">Sign In →</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" style="display:none">
+      <div class="auth-field"><label>Full Name</label><input type="text" id="regName" placeholder="Mohamed Ahmed"></div>
+      <div class="auth-field"><label>Email</label><input type="email" id="regEmail" placeholder="your@email.com"></div>
+      <div class="auth-field"><label>Create Password</label><input type="password" id="regPass" placeholder="Min 6 characters"></div>
+      <button class="auth-btn auth-btn-primary" onclick="doRegister()">Send Access Request →</button>
+    </div>
+
+    <!-- PENDING SCREEN -->
+    <div id="pendingScreen">
+      <div class="pending-icon">⏳</div>
+      <h3>Request Sent!</h3>
+      <p>Your access request has been sent to the admin.<br>You'll be able to sign in once it's approved.</p>
+      <div class="pending-id" id="pendingId"></div>
+      <p style="font-size:11px;color:var(--text3)">Check back later or contact your manager.</p>
+      <button class="auth-btn auth-btn-primary" style="margin-top:16px" onclick="showAuthTab('login')">Back to Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<div id="adminPanel">
+  <div class="admin-box">
+    <button class="admin-close" onclick="closeAdmin()">✕</button>
+    <h2>🛡 Admin Panel</h2>
+    <div class="admin-sub">Manage team access — approve requests, add users, revoke access</div>
+
+    <!-- Pending Requests -->
+    <div class="admin-section">
+      <h3>⏳ Pending Access Requests</h3>
+      <div id="pendingList"><p style="color:var(--text3);font-size:13px">Loading…</p></div>
+    </div>
+
+    <!-- Active Users -->
+    <div class="admin-section">
+      <h3>✅ Active Users</h3>
+      <div id="activeList"><p style="color:var(--text3);font-size:13px">Loading…</p></div>
+    </div>
+
+    <!-- Add User Manually -->
+    <div class="admin-section">
+      <h3>➕ Add User Manually</h3>
+      <div class="admin-grid">
+        <div class="auth-field"><label>Full Name</label><input type="text" id="addName" placeholder="Name"></div>
+        <div class="auth-field"><label>Email</label><input type="email" id="addEmail" placeholder="email@company.com"></div>
+        <div class="auth-field"><label>Password</label><input type="password" id="addPass" placeholder="Password"></div>
+        <button class="btn btn-primary" onclick="addUserManually()" style="height:40px;margin-bottom:0">Add</button>
+      </div>
+      <div id="addMsg" class="auth-msg"></div>
+    </div>
+  </div>
+</div>
+<div class="wrap">
+
+<!-- ══════════════ HEADER ══════════════ -->
+<div class="hdr">
+  <div class="hdr-logo">
+    <div class="hdr-icon">🏢</div>
+    <div>
+      <h1>Futtaim Residential — Command Center</h1>
+      <div class="hdr-sub" id="hdrPeriod">18–24 April 2026 &nbsp;·&nbsp; Festival Living · Aura · Oriana</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span id="userNameBadge" class="badge badge-week">👤 ...</span>
+    <span id="syncBadge" class="badge">⚡ Live Sync ON</span>
+    <span class="badge badge-live">LIVE</span>
+    <span class="badge badge-week" id="weekBadge">📅 Weekly Report</span>
+    <button id="adminBtn" class="btn btn-ghost" onclick="openAdmin()" style="display:none;font-size:11px;padding:6px 12px">🛡 Admin</button>
+    <button class="btn btn-ghost" onclick="doLogout()" style="font-size:11px;padding:6px 12px">⬡ Sign Out</button>
+  </div>
+</div>
+
+<!-- ══════════════ CONTROL BAR ══════════════ -->
+<div class="top-bar">
+  <label>📅 Week Period:</label>
+  <input type="text" id="weekLabel" placeholder="18–24 April 2026" value="18–24 April 2026">
+  <button class="btn btn-success" onclick="saveWeekToHistory()">💾 Save to History</button>
+  <button class="btn btn-ghost" onclick="toggleHistory()">📋 Week History</button>
+  <button class="btn btn-ghost" onclick="exportCSV()">⬇ Export CSV</button>
+  <button class="btn btn-danger" onclick="document.getElementById('resetModal').classList.add('open')">↺ Reset</button>
+</div>
+
+<!-- ══════════════ HISTORY PANEL ══════════════ -->
+<div class="history-panel" id="historyPanel" style="display:none">
+  <h3>📋 Saved Weekly Records &nbsp;<span id="histCount" style="font-size:11px;color:var(--text3);font-weight:400"></span></h3>
+  <div id="historyBody"></div>
+</div>
+
+<!-- ══════════════ DATA EDITOR ══════════════ -->
+<div class="editor">
+  <div class="editor-head">
+    <div class="editor-head-left">
+      <h2>⚡ Weekly Data Input</h2>
+      <p>All fields auto-save as you type — your data is never lost</p>
+    </div>
+  </div>
+
+  <!-- Compound Navigation Tabs -->
+  <div class="comp-tabs">
+    <div class="comp-tab active" onclick="switchComp('security')">🔒 Security</div>
+    <div class="comp-tab green" onclick="switchComp('fl')">🏘 Festival Living</div>
+    <div class="comp-tab amber" onclick="switchComp('aura')">🏘 Aura</div>
+    <div class="comp-tab purple" onclick="switchComp('oriana')">🏘 Oriana</div>
+    <div class="comp-tab cyan" onclick="switchComp('gate')">🚗 Gate</div>
+    <div class="comp-tab" onclick="switchComp('incidents')" style="">🏥 Incidents</div>
+    <div class="comp-tab" onclick="switchComp('occupancy')" style="">🏠 Occupancy</div>
+  </div>
+
+  <!-- SECURITY SECTION -->
+  <div class="comp-section active" id="sec-security">
+    <div class="esecs" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="esec">
+        <div class="esec-title">Festival Living</div>
+        <div class="ir">
+          <div class="ig"><label>Assigned</label><input type="number" id="fl_asgn" value="539"></div>
+          <div class="ig"><label>Attendance</label><input type="number" id="fl_att" value="380"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Shortage</label><input type="number" id="fl_short" value="103"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">Aura</div>
+        <div class="ir">
+          <div class="ig"><label>Assigned</label><input type="number" id="au_asgn" value="385"></div>
+          <div class="ig"><label>Attendance</label><input type="number" id="au_att" value="314"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Shortage</label><input type="number" id="au_short" value="92"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">Oriana</div>
+        <div class="ir">
+          <div class="ig"><label>Assigned</label><input type="number" id="or_asgn" value="1568"></div>
+          <div class="ig"><label>Attendance</label><input type="number" id="or_att" value="1199"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Shortage</label><input type="number" id="or_short" value="369"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FESTIVAL LIVING -->
+  <div class="comp-section" id="sec-fl">
+    <div class="esecs">
+      <div class="esec">
+        <div class="esec-title">🏘 Community — Festival Living</div>
+        <div class="ir">
+          <div class="ig"><label>Maintenances</label><input type="number" id="fl_maint" value="16"></div>
+          <div class="ig"><label>Thanks Letters</label><input type="number" id="fl_thanks" value="1"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Complaint</label><input type="number" id="fl_comp" value="1"></div>
+          <div class="ig"><label>Complaint vs Security</label><input type="number" id="fl_comp_sec" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Services & Requests</label><input type="number" id="fl_svc" value="2"></div>
+          <div class="ig"><label>New Tenants</label><input type="number" id="fl_new_ten" value="136"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Permits</label><input type="number" id="fl_permits" value="125"></div>
+          <div class="ig"><label>VIP Visitors</label><input type="number" id="fl_vip" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Trips</label><input type="number" id="fl_trips" value="0"></div>
+          <div class="ig"><label>Activity</label><input type="number" id="fl_activity" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Honoring</label><input type="number" id="fl_honor" value="0"></div>
+          <div class="ig"><label>Events</label><input type="number" id="fl_events" value="0"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">🚗 Gate Activity — Festival Living</div>
+        <div class="ir">
+          <div class="ig"><label>Staff Workers</label><input type="number" id="fl_staff" value="520"></div>
+          <div class="ig"><label>Units Workers</label><input type="number" id="fl_unit_wrk" value="388"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Night Workers</label><input type="number" id="fl_night" value="0"></div>
+          <div class="ig"><label>Cars Entry</label><input type="number" id="fl_cars" value="2170"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Delivery</label><input type="number" id="fl_delivery" value="1310"></div>
+          <div class="ig"><label>Uber</label><input type="number" id="fl_uber" value="1255"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Units Visitors</label><input type="number" id="fl_unit_vis" value="78"></div>
+          <div class="ig"><label>Opened Cars</label><input type="number" id="fl_opened_cars" value="1"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Open Apartment</label><input type="number" id="fl_open_apt" value="0"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">⚠️ Violations — Festival Living</div>
+        <div class="ir">
+          <div class="ig"><label>Unauthorized Entry</label><input type="number" id="fl_unauth" value="23"></div>
+          <div class="ig"><label>Banned Visitors</label><input type="number" id="fl_banned" value="5"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Non-Repetition Decl.</label><input type="number" id="fl_nonrep" value="2"></div>
+          <div class="ig"><label>Exclusion Decl.</label><input type="number" id="fl_excl" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Reconciliation Decl.</label><input type="number" id="fl_recon" value="0"></div>
+          <div class="ig"><label>Owners Violations</label><input type="number" id="fl_own_viol" value="1"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Tenants Violations</label><input type="number" id="fl_ten_viol" value="1"></div>
+          <div class="ig"><label>Visitors Violations</label><input type="number" id="fl_vis_viol" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Received Lost Items</label><input type="number" id="fl_lost_rcv" value="10"></div>
+          <div class="ig"><label>Delivered Lost Items</label><input type="number" id="fl_lost_del" value="2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AURA -->
+  <div class="comp-section" id="sec-aura">
+    <div class="esecs">
+      <div class="esec">
+        <div class="esec-title">🏘 Community — Aura</div>
+        <div class="ir">
+          <div class="ig"><label>Maintenances</label><input type="number" id="au_maint" value="1"></div>
+          <div class="ig"><label>Thanks Letters</label><input type="number" id="au_thanks" value="2"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Complaint</label><input type="number" id="au_comp" value="0"></div>
+          <div class="ig"><label>Complaint vs Security</label><input type="number" id="au_comp_sec" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Services & Requests</label><input type="number" id="au_svc" value="1"></div>
+          <div class="ig"><label>New Tenants</label><input type="number" id="au_new_ten" value="23"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Permits</label><input type="number" id="au_permits" value="30"></div>
+          <div class="ig"><label>VIP Visitors</label><input type="number" id="au_vip" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Trips</label><input type="number" id="au_trips" value="0"></div>
+          <div class="ig"><label>Activity</label><input type="number" id="au_activity" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Honoring</label><input type="number" id="au_honor" value="0"></div>
+          <div class="ig"><label>Events</label><input type="number" id="au_events" value="0"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">🚗 Gate Activity — Aura</div>
+        <div class="ir">
+          <div class="ig"><label>Staff Workers</label><input type="number" id="au_staff" value="213"></div>
+          <div class="ig"><label>Units Workers</label><input type="number" id="au_unit_wrk" value="102"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Night Workers</label><input type="number" id="au_night" value="5"></div>
+          <div class="ig"><label>Cars Entry</label><input type="number" id="au_cars" value="912"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Delivery</label><input type="number" id="au_delivery" value="505"></div>
+          <div class="ig"><label>Uber</label><input type="number" id="au_uber" value="234"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Units Visitors</label><input type="number" id="au_unit_vis" value="129"></div>
+          <div class="ig"><label>Opened Cars</label><input type="number" id="au_opened_cars" value="0"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Open Apartment</label><input type="number" id="au_open_apt" value="0"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">⚠️ Violations — Aura</div>
+        <div class="ir">
+          <div class="ig"><label>Unauthorized Entry</label><input type="number" id="au_unauth" value="0"></div>
+          <div class="ig"><label>Banned Visitors</label><input type="number" id="au_banned" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Non-Repetition Decl.</label><input type="number" id="au_nonrep" value="0"></div>
+          <div class="ig"><label>Exclusion Decl.</label><input type="number" id="au_excl" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Reconciliation Decl.</label><input type="number" id="au_recon" value="0"></div>
+          <div class="ig"><label>Owners Violations</label><input type="number" id="au_own_viol" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Tenants Violations</label><input type="number" id="au_ten_viol" value="0"></div>
+          <div class="ig"><label>Visitors Violations</label><input type="number" id="au_vis_viol" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Received Lost Items</label><input type="number" id="au_lost_rcv" value="0"></div>
+          <div class="ig"><label>Delivered Lost Items</label><input type="number" id="au_lost_del" value="0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORIANA -->
+  <div class="comp-section" id="sec-oriana">
+    <div class="esecs">
+      <div class="esec">
+        <div class="esec-title">🏘 Community — Oriana</div>
+        <div class="ir">
+          <div class="ig"><label>Maintenances</label><input type="number" id="or_maint" value="1"></div>
+          <div class="ig"><label>Thanks Letters</label><input type="number" id="or_thanks" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Complaint</label><input type="number" id="or_comp" value="2"></div>
+          <div class="ig"><label>Complaint vs Security</label><input type="number" id="or_comp_sec" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Services & Requests</label><input type="number" id="or_svc" value="1"></div>
+          <div class="ig"><label>New Tenants</label><input type="number" id="or_new_ten" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Permits</label><input type="number" id="or_permits" value="90"></div>
+          <div class="ig"><label>VIP Visitors</label><input type="number" id="or_vip" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Trips</label><input type="number" id="or_trips" value="0"></div>
+          <div class="ig"><label>Activity</label><input type="number" id="or_activity" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Honoring</label><input type="number" id="or_honor" value="0"></div>
+          <div class="ig"><label>Events</label><input type="number" id="or_events" value="0"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">🚗 Gate Activity — Oriana</div>
+        <div class="ir">
+          <div class="ig"><label>Staff Workers</label><input type="number" id="or_staff" value="611"></div>
+          <div class="ig"><label>Units Workers</label><input type="number" id="or_unit_wrk" value="215"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Night Workers</label><input type="number" id="or_night" value="120"></div>
+          <div class="ig"><label>Cars Entry</label><input type="number" id="or_cars" value="2650"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Delivery</label><input type="number" id="or_delivery" value="1800"></div>
+          <div class="ig"><label>Uber</label><input type="number" id="or_uber" value="980"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Units Visitors</label><input type="number" id="or_unit_vis" value="200"></div>
+          <div class="ig"><label>Opened Cars</label><input type="number" id="or_opened_cars" value="0"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Open Apartment</label><input type="number" id="or_open_apt" value="0"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">⚠️ Violations — Oriana</div>
+        <div class="ir">
+          <div class="ig"><label>Unauthorized Entry</label><input type="number" id="or_unauth" value="9"></div>
+          <div class="ig"><label>Banned Visitors</label><input type="number" id="or_banned" value="3"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Non-Repetition Decl.</label><input type="number" id="or_nonrep" value="6"></div>
+          <div class="ig"><label>Exclusion Decl.</label><input type="number" id="or_excl" value="5"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Reconciliation Decl.</label><input type="number" id="or_recon" value="0"></div>
+          <div class="ig"><label>Owners Violations</label><input type="number" id="or_own_viol" value="23"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Tenants Violations</label><input type="number" id="or_ten_viol" value="0"></div>
+          <div class="ig"><label>Visitors Violations</label><input type="number" id="or_vis_viol" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Received Lost Items</label><input type="number" id="or_lost_rcv" value="2"></div>
+          <div class="ig"><label>Delivered Lost Items</label><input type="number" id="or_lost_del" value="0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GATE -->
+  <div class="comp-section" id="sec-gate">
+    <div class="esecs" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+      <div class="esec">
+        <div class="esec-title">🚗 Companies Gate — Vehicles</div>
+        <div class="ir">
+          <div class="ig"><label>Private Cars</label><input type="number" id="g_private" value="1760"></div>
+          <div class="ig"><label>Pick Up Cars</label><input type="number" id="g_pickup" value="479"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Heavy Cars</label><input type="number" id="g_heavy_cars" value="14"></div>
+          <div class="ig"><label>Heavy Equipment</label><input type="number" id="g_heavy_eq" value="18"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Total Cars</label><input type="number" id="g_total_cars" value="13454"></div></div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">👷 Companies Gate — Workers</div>
+        <div class="ir">
+          <div class="ig"><label>Egyptian Workers</label><input type="number" id="g_egy_wrk" value="8380"></div>
+          <div class="ig"><label>Foreign Workers</label><input type="number" id="g_for_wrk" value="168"></div>
+        </div>
+        <div class="ir1"><div class="ig"><label>Worker Kit</label><input type="number" id="g_worker_kit" value="2635"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INCIDENTS -->
+  <div class="comp-section" id="sec-incidents">
+    <div class="esecs">
+      <div class="esec">
+        <div class="esec-title">🌅 Morning Shift — Medical</div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Owners (FL)</label><input type="number" id="si_med_own_fl_m" value="3"></div>
+          <div class="ig"><label>Medical — Owners (Au)</label><input type="number" id="si_med_own_au_m" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Owners (Or)</label><input type="number" id="si_med_own_or_m" value="0"></div>
+          <div class="ig"><label>Medical — Tenants (FL)</label><input type="number" id="si_med_ten_fl_m" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Tenants (Au)</label><input type="number" id="si_med_ten_au_m" value="0"></div>
+          <div class="ig"><label>Medical — Tenants (Or)</label><input type="number" id="si_med_ten_or_m" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Visitors (FL)</label><input type="number" id="si_med_vis_fl_m" value="0"></div>
+          <div class="ig"><label>Medical — Visitors (Au)</label><input type="number" id="si_med_vis_au_m" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Visitors (Or)</label><input type="number" id="si_med_vis_or_m" value="0"></div>
+          <div class="ig"><label>Medical — S.P (Au)</label><input type="number" id="si_med_sp_au_m" value="1"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">🌅 Morning Shift — Injury</div>
+        <div class="ir">
+          <div class="ig"><label>Injury — Owners</label><input type="number" id="si_inj_own_m" value="0"></div>
+          <div class="ig"><label>Injury — Tenants</label><input type="number" id="si_inj_ten_m" value="0"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Injury — Visitors</label><input type="number" id="si_inj_vis_m" value="0"></div>
+          <div class="ig"><label>Injury — S.P</label><input type="number" id="si_inj_sp_m" value="0"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">🌙 Night Shift</div>
+        <div class="ir">
+          <div class="ig"><label>Medical — Owners (Or)</label><input type="number" id="si_med_own_or_n" value="4"></div>
+          <div class="ig"><label>All Others (Night)</label><input type="number" id="si_night_others" value="0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OCCUPANCY -->
+  <div class="comp-section" id="sec-occupancy">
+    <div class="esecs" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="esec">
+        <div class="esec-title">🏠 Unit Occupancy</div>
+        <div class="ir">
+          <div class="ig"><label>FL — Sold Units</label><input type="number" id="fl_sold" value="650"></div>
+          <div class="ig"><label>FL — Occupant Units</label><input type="number" id="fl_occ" value="549"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Aura — Sold Units</label><input type="number" id="au_sold" value="220"></div>
+          <div class="ig"><label>Aura — Occupant Units</label><input type="number" id="au_occ" value="111"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>Oriana — Sold Units</label><input type="number" id="or_sold" value="615"></div>
+          <div class="ig"><label>Oriana — Occupant Units</label><input type="number" id="or_occ" value="297"></div>
+        </div>
+      </div>
+      <div class="esec">
+        <div class="esec-title">📊 Status Distribution</div>
+        <div class="ir">
+          <div class="ig"><label>Non-Occupant Units</label><input type="number" id="non_occ" value="404"></div>
+          <div class="ig"><label>Fit Out Units</label><input type="number" id="fit_out" value="199"></div>
+        </div>
+        <div class="ir">
+          <div class="ig"><label>No Works Units</label><input type="number" id="no_works" value="280"></div>
+          <div class="ig"><label>Total Residents</label><input type="number" id="residents" value="4408"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="editor-footer">
+    <button class="btn btn-primary" onclick="rebuildAll()">🔄 Refresh Charts</button>
+    <span class="auto-note">💡 Auto-save is active — data updates in real time</span>
+  </div>
+</div>
+
+<!-- ══════════════ KPI CARDS ══════════════ -->
+<div class="section-label"><span>Key Performance Indicators</span></div>
+<div class="kpi-grid" id="kpiGrid"></div>
+
+<!-- ══════════════ SUMMARY TABLE ══════════════ -->
+<div class="data-table-card">
+  <h3><span style="color:var(--blue)">📋</span> Residential Inventory Summary</h3>
+  <div style="overflow-x:auto">
+    <table class="dtable" id="summaryTable">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Festival Living</th>
+          <th>Aura</th>
+          <th>Oriana</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ CHARTS ══════════════ -->
+<div class="section-label"><span>Security Analytics</span></div>
+<div class="grid2">
+  <div class="cc">
+    <div class="ct">🔒 Security Attendance vs Shortage</div>
+    <div class="cs">By compound — weekly totals</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#3B82F6"></span>Attendance</span>
+      <span><span class="lsq" style="background:#EF4444"></span>Shortage</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="secChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">📊 Attendance Rate %</div>
+    <div class="cs">Actual vs assigned — per compound</div>
+    <div style="position:relative;height:220px"><canvas id="attRateChart"></canvas></div>
+  </div>
+</div>
+
+<div class="section-label"><span>Gate & Movement</span></div>
+<div class="grid2">
+  <div class="cc">
+    <div class="ct">🚗 Gate Activity — Cars</div>
+    <div class="cs">By entry type per compound</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#3B82F6"></span>Cars Entry</span>
+      <span><span class="lsq" style="background:#F59E0B"></span>Delivery</span>
+      <span><span class="lsq" style="background:#8B5CF6"></span>Uber</span>
+      <span><span class="lsq" style="background:#10B981"></span>Unit Visitors</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="carsChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">👷 Workers by Type</div>
+    <div class="cs">Staff · Units · Night per compound</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#10B981"></span>Staff</span>
+      <span><span class="lsq" style="background:#3B82F6"></span>Units</span>
+      <span><span class="lsq" style="background:#8B5CF6"></span>Night</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="workChart"></canvas></div>
+  </div>
+</div>
+
+<div class="section-label"><span>Community & Occupancy</span></div>
+<div class="grid3">
+  <div class="cc">
+    <div class="ct">⚠️ Violations & Incidents</div>
+    <div class="cs">By compound</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#EF4444"></span>Unauthorized</span>
+      <span><span class="lsq" style="background:#F59E0B"></span>Banned</span>
+      <span><span class="lsq" style="background:#8B5CF6"></span>Owner Viol.</span>
+    </div>
+    <div style="position:relative;height:190px"><canvas id="violChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">🏘️ Community Activity</div>
+    <div class="cs">Tenants · Permits · Maintenances</div>
+    <div style="position:relative;height:190px"><canvas id="commChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">🏠 Occupancy Rate %</div>
+    <div class="cs">Occupied vs sold units</div>
+    <div style="position:relative;height:190px"><canvas id="occRateChart"></canvas></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="cc">
+    <div class="ct">🏠 Unit Status Breakdown</div>
+    <div class="cs">Distribution across all compounds</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#3B82F6"></span>Occupant</span>
+      <span><span class="lsq" style="background:#EF4444"></span>Non-Occupant</span>
+      <span><span class="lsq" style="background:#F59E0B"></span>Fit Out</span>
+      <span><span class="lsq" style="background:#64748B"></span>No Works</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="occChart"></canvas></div>
+  </div>
+  <div class="cc">
+    <div class="ct">🚗 Companies Gate — Workers</div>
+    <div class="cs">Egyptian vs Foreign + Kits</div>
+    <div class="cleg">
+      <span><span class="lsq" style="background:#1D4ED8"></span>Egyptian</span>
+      <span><span class="lsq" style="background:#10B981"></span>Foreign</span>
+      <span><span class="lsq" style="background:#F59E0B"></span>Worker Kit</span>
+    </div>
+    <div style="position:relative;height:220px"><canvas id="gateWrkChart"></canvas></div>
+  </div>
+</div>
+
+<!-- TREND -->
+<div class="cc" id="trendSection" style="display:none;margin-bottom:16px">
+  <div class="ct">📈 Weekly Trend — Attendance & Occupancy</div>
+  <div class="cs">Comparison across saved weekly snapshots</div>
+  <div style="position:relative;height:220px"><canvas id="trendChart"></canvas></div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-badges">
+    <span class="footer-badge"><span class="dot" style="background:#10B981"></span><span style="color:#94A3B8">Good — Operating efficiently</span></span>
+    <span class="footer-badge"><span class="dot" style="background:#F59E0B"></span><span style="color:#94A3B8">Average — Needs monitoring</span></span>
+    <span class="footer-badge"><span class="dot" style="background:#EF4444"></span><span style="color:#94A3B8">Critical — Requires immediate action</span></span>
+  </div>
+  <div style="margin-top:8px;color:var(--text3)">Futtaim Residential · KPI Command Center v4</div>
+</div>
+</div>
+
+<!-- RESET MODAL -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal">
+    <h3>⚠️ Reset Current Week Data</h3>
+    <p>This will clear only the current week's data.<br>Your saved weekly history will not be affected.</p>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="document.getElementById('resetModal').classList.remove('open')">Cancel</button>
+      <button class="btn btn-danger" onclick="doReset()">Reset Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CHART COLORS ─────────────────────────────────────────────────
+const C={
+  blue:'#3B82F6',red:'#EF4444',green:'#10B981',
+  amber:'#F59E0B',purple:'#8B5CF6',gray:'#64748B',
+  teal:'#06B6D4',navy:'#1D4ED8'
+};
+
+// ── CHART DEFAULTS (dark theme) ───────────────────────────────────
+Chart.defaults.color = '#64748B';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+// ── COMPOUND TAB SWITCHING ────────────────────────────────────────
+function switchComp(name){
+  document.querySelectorAll('.comp-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.comp-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  const tabs=['security','fl','aura','oriana','gate','incidents','occupancy'];
+  const idx=tabs.indexOf(name);
+  document.querySelectorAll('.comp-tab')[idx].classList.add('active');
+}
+
+// ── ALL FIELDS ────────────────────────────────────────────────────
+const FIELDS=[
+  'fl_asgn','fl_att','fl_short','au_asgn','au_att','au_short','or_asgn','or_att','or_short',
+  'fl_maint','fl_thanks','fl_comp','fl_comp_sec','fl_svc','fl_staff','fl_unit_wrk','fl_night',
+  'fl_cars','fl_delivery','fl_uber','fl_unit_vis','fl_vip','fl_new_ten','fl_opened_cars','fl_open_apt',
+  'fl_unauth','fl_banned','fl_nonrep','fl_excl','fl_recon','fl_permits','fl_lost_rcv','fl_lost_del',
+  'fl_own_viol','fl_ten_viol','fl_vis_viol','fl_honor','fl_trips','fl_activity','fl_events',
+  'au_maint','au_thanks','au_comp','au_comp_sec','au_svc','au_staff','au_unit_wrk','au_night',
+  'au_cars','au_delivery','au_uber','au_unit_vis','au_vip','au_new_ten','au_opened_cars','au_open_apt',
+  'au_unauth','au_banned','au_nonrep','au_excl','au_recon','au_permits','au_lost_rcv','au_lost_del',
+  'au_own_viol','au_ten_viol','au_vis_viol','au_honor','au_trips','au_activity','au_events',
+  'or_maint','or_thanks','or_comp','or_comp_sec','or_svc','or_staff','or_unit_wrk','or_night',
+  'or_cars','or_delivery','or_uber','or_unit_vis','or_vip','or_new_ten','or_opened_cars','or_open_apt',
+  'or_unauth','or_banned','or_nonrep','or_excl','or_recon','or_permits','or_lost_rcv','or_lost_del',
+  'or_own_viol','or_ten_viol','or_vis_viol','or_honor','or_trips','or_activity','or_events',
+  'g_private','g_pickup','g_heavy_cars','g_heavy_eq','g_worker_kit','g_egy_wrk','g_for_wrk','g_total_cars',
+  'si_med_own_fl_m','si_med_own_au_m','si_med_own_or_m','si_med_ten_fl_m','si_med_ten_au_m','si_med_ten_or_m',
+  'si_med_vis_fl_m','si_med_vis_au_m','si_med_vis_or_m','si_med_sp_au_m',
+  'si_inj_own_m','si_inj_ten_m','si_inj_vis_m','si_inj_sp_m','si_med_own_or_n','si_night_others',
+  'fl_sold','fl_occ','au_sold','au_occ','or_sold','or_occ','non_occ','fit_out','no_works','residents'
+];
+
+const K_CURRENT='cfc:current';
+const K_HISTORY='cfc:history';
+
+const v   = id => { const e=document.getElementById(id); return e?parseFloat(e.value)||0:0; };
+const el  = id => document.getElementById(id);
+const st  = (val,good,mid,hi=true) => hi?(val>=good?'g':val>=mid?'y':'r'):(val<=good?'g':val<=mid?'y':'r');
+const sum = (...ids) => ids.reduce((a,id)=>a+v(id),0);
+
+// ── GOOGLE SHEETS SYNC CONFIG ─────────────────────────────────────
+// ✅ ضع رابط Web App من Google Apps Script هنا بعد النشر:
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxx6m5B7JAZ-2xwkfpdnsZgBkNtvM-p8dVu3f_GgkMiclnI6wzq6kDgJ010EBdgGk5P/exec';
+const _gasConfigured = ()=> GAS_URL && GAS_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+// ── LOCAL INDEXED-DB STORAGE (cache + offline fallback) ──────────
+let _db=null;
+async function getDB(){
+  if(_db) return _db;
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open('CFC_KPI',2);
+    req.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+    };
+    req.onsuccess=e=>{_db=e.target.result;res(_db);};
+    req.onerror=()=>rej(req.error);
+  });
+}
+async function _localGet(key){
+  try{
+    const db=await getDB();
+    return new Promise((res,rej)=>{
+      const tx=db.transaction('kv','readonly');
+      const req=tx.objectStore('kv').get(key);
+      req.onsuccess=()=>res(req.result??null);
+      req.onerror=()=>res(null);
+    });
+  }catch(e){return null;}
+}
+async function _localSet(key,val){
+  try{
+    const db=await getDB();
+    return new Promise((res,rej)=>{
+      const tx=db.transaction('kv','readwrite');
+      tx.objectStore('kv').put(val,key);
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error);
+    });
+  }catch(e){}
+}
+
+// ── GOOGLE SHEETS API CALLS ───────────────────────────────────────
+async function gasCall(action, payload={}){
+  if(!_gasConfigured()) return null;
+  try{
+    const res = await fetch(GAS_URL, {
+      method:'POST',
+      body: JSON.stringify({action, ...payload}),
+    });
+    const json = await res.json();
+    if(json.ok) return json.data;
+    console.warn('GAS error:', json.error);
+    return null;
+  }catch(e){
+    console.warn('GAS fetch failed (offline?):', e.message);
+    return null;
+  }
+}
+
+// ── UNIFIED GET/SET (Sheets + local cache) ────────────────────────
+async function sharedGet(key){
+  if(_gasConfigured()){
+    const remote = await gasCall('get', {key});
+    if(remote !== null){
+      await _localSet(key, remote); // cache locally
+      return remote;
+    }
+  }
+  return await _localGet(key); // fallback to local
+}
+async function sharedSet(key, val){
+  await _localSet(key, val); // always save locally first
+  if(_gasConfigured()){
+    await gasCall('set', {key, val});
+  }
+}
+
+// ── SYNC STATUS UI ────────────────────────────────────────────────
+let _lastSyncHash='';
+function setSyncStatus(state,msg){
+  const b=el('syncBadge');
+  if(!b)return;
+  const map={
+    syncing:  {bg:'rgba(59,130,246,0.15)',col:'#93C5FD',brd:'rgba(59,130,246,0.3)', icon:'🔄'},
+    synced:   {bg:'rgba(16,185,129,0.15)', col:'#6EE7B7',brd:'rgba(16,185,129,0.3)',  icon:'✓'},
+    error:    {bg:'rgba(239,68,68,0.15)',  col:'#FCA5A5',brd:'rgba(239,68,68,0.3)',   icon:'⚠'},
+    live:     {bg:'rgba(99,102,241,0.15)', col:'#A5B4FC',brd:'rgba(99,102,241,0.3)',  icon:'⚡'},
+  };
+  const s=map[state]||map.live;
+  b.style.cssText=`background:${s.bg};color:${s.col};border:1px solid ${s.brd};font-size:11px;font-weight:600;padding:6px 14px;border-radius:30px;display:inline-flex;align-items:center;gap:5px;`;
+  b.innerHTML=`${s.icon} ${msg}`;
+}
+
+// ── AUTO-SAVE ─────────────────────────────────────────────────────
+let _saveT=null;
+function setupAutoSave(){
+  FIELDS.forEach(id=>{
+    const inp=el(id);
+    if(!inp)return;
+    inp.addEventListener('input',()=>{
+      inp.classList.add('dirty');
+      clearTimeout(_saveT);
+      _saveT=setTimeout(async()=>{
+        await saveCurrent();
+        buildKPIs(); buildSummaryTable();
+        setSyncStatus('synced','Saved locally ✓');
+        setTimeout(()=>setSyncStatus('live','Live Sync ON'),2500);
+      },400);
+    });
+  });
+}
+
+function showSaved(){
+  setSyncStatus('synced','Saved & Synced');
+  setTimeout(()=>setSyncStatus('live','Live Sync ON'),2500);
+}
+
+function readFields(){
+  const d={_ts:Date.now(),_label:el('weekLabel').value.trim(),_by:_myName};
+  FIELDS.forEach(id=>{ const inp=el(id); if(inp) d[id]=parseFloat(inp.value)||0; });
+  return d;
+}
+async function saveCurrent(){
+  const d=readFields();
+  await sharedSet(K_CURRENT,d);
+  FIELDS.forEach(id=>{ const inp=el(id); if(inp) inp.classList.remove('dirty'); });
+  _lastSyncHash=JSON.stringify(d);
+}
+async function loadCurrent(){
+  const d=await sharedGet(K_CURRENT);
+  if(!d)return;
+  FIELDS.forEach(id=>{ if(d[id]!==undefined&&el(id)) el(id).value=d[id]; });
+  if(d._label) el('weekLabel').value=d._label;
+  _lastSyncHash=JSON.stringify(d);
+}
+function updateHeader(){
+  const lbl=el('weekLabel').value.trim();
+  el('hdrPeriod').textContent=(lbl||'—')+' · Festival Living · Aura · Oriana';
+  el('weekBadge').textContent='📅 '+( lbl||'Weekly Report');
+}
+el('weekLabel').addEventListener('input',()=>{updateHeader();
+  clearTimeout(_saveT);
+  _saveT=setTimeout(async()=>{ await saveCurrent(); showSaved(); },400);
+});
+
+// ── LIVE SYNC: poll Sheets every 30s for updates from teammates ──
+let _pollInterval=null;
+function pollForUpdates(){
+  if(!_gasConfigured()) return;
+  if(_pollInterval) clearInterval(_pollInterval);
+  _pollInterval = setInterval(async()=>{
+    const remote = await gasCall('get', {key:K_HISTORY});
+    if(!remote) return;
+    const local = await _localGet(K_HISTORY);
+    const remoteStr = JSON.stringify(remote);
+    const localStr  = JSON.stringify(local);
+    if(remoteStr !== localStr){
+      await _localSet(K_HISTORY, remote);
+      await renderHistory(); renderTrend();
+      setSyncStatus('synced','🔄 Updated from Sheets');
+      setTimeout(()=>setSyncStatus('live','⚡ Live Sync ON'),3000);
+    }
+  }, 30000); // every 30 seconds
+}
+
+// ── HISTORY ───────────────────────────────────────────────────────
+async function getHistory(){
+  const h=await sharedGet(K_HISTORY);
+  return Array.isArray(h)?h:[];
+}
+async function putHistory(a){ await sharedSet(K_HISTORY,a); }
+
+async function saveWeekToHistory(){
+  setSyncStatus('syncing','Saving…');
+  const d=readFields();
+  if(!d._label){alert('Please enter the week period first');return;}
+  const h=await getHistory();
+  const i=h.findIndex(w=>w._label===d._label);
+  if(i>=0) h[i]=d; else h.unshift(d);
+  await putHistory(h);
+  await renderHistory(); renderTrend(); showSaved();
+  setSyncStatus('synced', _gasConfigured() ? '☁️ Saved to Sheets ✓' : 'Week saved locally ✓');
+  setTimeout(()=>setSyncStatus('live', _gasConfigured() ? '⚡ Live Sync ON' : '⚡ Offline Ready ✓'),3000);
+}
+async function loadWeek(ts){
+  const h=await getHistory();
+  const w=h.find(w=>w._ts===ts);
+  if(!w)return;
+  FIELDS.forEach(id=>{ if(w[id]!==undefined&&el(id)) el(id).value=w[id]; });
+  if(w._label) el('weekLabel').value=w._label;
+  await saveCurrent(); rebuildAll(); updateHeader();
+}
+async function deleteWeek(ts){
+  const session = authGetSession();
+  if(!session || session.role !== 'admin'){
+    alert('⛔ مش معاك صلاحية الحذف — Admin only');
+    return;
+  }
+  if(!confirm('Delete this week for everyone?'))return;
+  const h=await getHistory();
+  await putHistory(h.filter(w=>w._ts!==ts));
+  await renderHistory(); renderTrend();
+}
+function toggleHistory(){
+  const p=el('historyPanel');
+  p.style.display=p.style.display==='none'?'block':'none';
+  if(p.style.display==='block') renderHistory();
+}
+async function renderHistory(){
+  const hist=await getHistory();
+  el('histCount').textContent=hist.length?`(${hist.length} weeks)`:'';
+  const body=el('historyBody');
+  if(!hist.length){body.innerHTML='<div class="empty-hist">No saved weeks yet</div>';return;}
+  const col=r=>+r>=85?'#10B981':+r>=75?'#F59E0B':'#EF4444';
+  const rows=hist.map(w=>{
+    const tot=(w.fl_att||0)+(w.au_att||0)+(w.or_att||0);
+    const asgn=(w.fl_asgn||0)+(w.au_asgn||0)+(w.or_asgn||0);
+    const occ=(w.fl_occ||0)+(w.au_occ||0)+(w.or_occ||0);
+    const sold=(w.fl_sold||0)+(w.au_sold||0)+(w.or_sold||0);
+    const aR=asgn>0?(tot/asgn*100).toFixed(1):'-';
+    const oR=sold>0?(occ/sold*100).toFixed(1):'-';
+    const ds=new Date(w._ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+    const by=w._by?`<span style="font-size:10px;color:var(--text3)">by ${w._by}</span>`:'';
+    return`<tr>
+      <td><strong>${w._label}</strong> ${by}</td>
+      <td style="color:var(--text3)">${ds}</td>
+      <td>${tot.toLocaleString()} / ${asgn.toLocaleString()}</td>
+      <td><span style="font-weight:700;color:${col(aR)}">${aR}%</span></td>
+      <td><span style="font-weight:700;color:${col(oR)}">${oR}%</span></td>
+      <td>${((w.fl_new_ten||0)+(w.au_new_ten||0)+(w.or_new_ten||0))}</td>
+      <td>
+        <button class="load-btn" onclick="loadWeek(${w._ts})">📂 Load</button>
+        ${(()=>{const s=authGetSession();return s&&s.role==='admin';})()?`<button class="del-btn" onclick="deleteWeek(${w._ts})">🗑</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  body.innerHTML=`<table class="history-table"><thead><tr>
+    <th>Week</th><th>Saved On</th><th>Attendance</th><th>Att. Rate</th>
+    <th>Occ. Rate</th><th>New Tenants</th><th></th>
+  </tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────
+// Column names matching the Excel file (City_Statistics.xlsx) exactly
+const COL_NAMES = {
+  _label: 'Week Period',
+
+  // ── Security Manpower (same columns in FLA & Aura sheets) ──
+  fl_asgn:   'FLA - Security Assigned',
+  fl_att:    'FLA - Security Attendance',
+  fl_short:  'FLA - Security Shortage',
+  au_asgn:   'Aura - Security Assigned',
+  au_att:    'Aura - Security Attendance',
+  au_short:  'Aura - Security Shortage',
+  or_asgn:   'Oriana - Security Assigned',
+  or_att:    'Oriana - Security Attendance',
+  or_short:  'Oriana - Security Shortage',
+
+  // ── Festival Living (FLA sheet columns) ──
+  fl_maint:       'FLA - Maintenances',
+  fl_thanks:      'FLA - Thanks Letters',
+  fl_comp:        'FLA - Complaints',
+  fl_comp_sec:    'FLA - Complaints vs Security',
+  fl_svc:         'FLA - Services & Requests',
+  fl_staff:       'FLA - Staff Workers',
+  fl_unit_wrk:    'FLA - Units Workers',
+  fl_night:       'FLA - Night Workers',
+  fl_cars:        'FLA - Cars Entry',
+  fl_delivery:    'FLA - Delivery',
+  fl_uber:        'FLA - Uber',
+  fl_new_ten:     'FLA - New Tenants',
+  fl_unit_vis:    'FLA - Units Visitors',
+  fl_vip:         'FLA - Vip Visitors',
+  fl_opened_cars: 'FLA - Opened Cars',
+  fl_open_apt:    'FLA - Open Units',
+  fl_unauth:      'FLA - Unauthorized Entry',
+  fl_banned:      'FLA - Banned Visitors',
+  fl_nonrep:      'FLA - Non-Repetition declaration',
+  fl_excl:        'FLA - Exclusion declaration',
+  fl_recon:       'FLA - Reconciliation declaration',
+  fl_permits:     'FLA - Permits',
+  fl_lost_rcv:    'FLA - Received Lost Items',
+  fl_lost_del:    'FLA - Delivered Lost Items',
+  fl_own_viol:    'FLA - Owners Violations',
+  fl_ten_viol:    'FLA - Tenants Violations',
+  fl_vis_viol:    'FLA - Visitors Violations',
+  fl_honor:       'FLA - Honoring',
+  fl_trips:       'FLA - Trips',
+  fl_activity:    'FLA - Activity',
+  fl_events:      'FLA - Event',
+
+  // ── Aura (Aura sheet columns) ──
+  au_maint:       'Aura - Maintenances',
+  au_thanks:      'Aura - Thanks Letters',
+  au_comp:        'Aura - Complaints',
+  au_comp_sec:    'Aura - Complaints vs Security',
+  au_svc:         'Aura - Services & Requests',
+  au_staff:       'Aura - Staff Workers',
+  au_unit_wrk:    'Aura - Units Workers',
+  au_night:       'Aura - Night Workers',
+  au_cars:        'Aura - Cars Entry',
+  au_delivery:    'Aura - Delivery',
+  au_uber:        'Aura - Uber',
+  au_new_ten:     'Aura - New Tenants',
+  au_unit_vis:    'Aura - Units Visitors',
+  au_vip:         'Aura - Vip Visitors',
+  au_opened_cars: 'Aura - Opened Cars',
+  au_open_apt:    'Aura - Open Units',
+  au_unauth:      'Aura - Unauthorized Entry',
+  au_banned:      'Aura - Banned Visitors',
+  au_nonrep:      'Aura - Non-Repetition declaration',
+  au_excl:        'Aura - Exclusion declaration',
+  au_recon:       'Aura - Reconciliation declaration',
+  au_permits:     'Aura - Permits',
+  au_lost_rcv:    'Aura - Received Lost Items',
+  au_lost_del:    'Aura - Delivered Lost Items',
+  au_own_viol:    'Aura - Owners Violations',
+  au_ten_viol:    'Aura - Tenants Violations',
+  au_vis_viol:    'Aura - Visitors Violations',
+  au_honor:       'Aura - Honoring',
+  au_trips:       'Aura - Trips',
+  au_activity:    'Aura - Activity',
+  au_events:      'Aura - Event',
+
+  // ── Oriana (same structure as FLA/Aura) ──
+  or_maint:       'Oriana - Maintenances',
+  or_thanks:      'Oriana - Thanks Letters',
+  or_comp:        'Oriana - Complaints',
+  or_comp_sec:    'Oriana - Complaints vs Security',
+  or_svc:         'Oriana - Services & Requests',
+  or_staff:       'Oriana - Staff Workers',
+  or_unit_wrk:    'Oriana - Units Workers',
+  or_night:       'Oriana - Night Workers',
+  or_cars:        'Oriana - Cars Entry',
+  or_delivery:    'Oriana - Delivery',
+  or_uber:        'Oriana - Uber',
+  or_new_ten:     'Oriana - New Tenants',
+  or_unit_vis:    'Oriana - Units Visitors',
+  or_vip:         'Oriana - Vip Visitors',
+  or_opened_cars: 'Oriana - Opened Cars',
+  or_open_apt:    'Oriana - Open Units',
+  or_unauth:      'Oriana - Unauthorized Entry',
+  or_banned:      'Oriana - Banned Visitors',
+  or_nonrep:      'Oriana - Non-Repetition declaration',
+  or_excl:        'Oriana - Exclusion declaration',
+  or_recon:       'Oriana - Reconciliation declaration',
+  or_permits:     'Oriana - Permits',
+  or_lost_rcv:    'Oriana - Received Lost Items',
+  or_lost_del:    'Oriana - Delivered Lost Items',
+  or_own_viol:    'Oriana - Owners Violations',
+  or_ten_viol:    'Oriana - Tenants Violations',
+  or_vis_viol:    'Oriana - Visitors Violations',
+  or_honor:       'Oriana - Honoring',
+  or_trips:       'Oriana - Trips',
+  or_activity:    'Oriana - Activity',
+  or_events:      'Oriana - Event',
+
+  // ── Companies Gate (Traffic sheet) ──
+  g_private:      'Traffic - Private Cars',
+  g_pickup:       'Traffic - Pick Up Cars',
+  g_heavy_cars:   'Traffic - Heavy Cars',
+  g_heavy_eq:     'Traffic - Heavy Equipment',
+  g_worker_kit:   'Traffic - Worker Kits',
+  g_egy_wrk:      'Traffic - Egyptian Workers',
+  g_for_wrk:      'Traffic - Foreign Workers',
+  g_total_cars:   'Traffic - Total Cars',
+
+  // ── Security Incidents — Morning Shift (Auto Res sheet) ──
+  si_med_own_fl_m:  'Auto Res - First Aid Owners Morning (FLA)',
+  si_med_own_au_m:  'Auto Res - First Aid Owners Morning (Aura)',
+  si_med_own_or_m:  'Auto Res - First Aid Owners Morning (Oriana)',
+  si_med_ten_fl_m:  'Auto Res - First Aid Tenants Morning (FLA)',
+  si_med_ten_au_m:  'Auto Res - First Aid Tenants Morning (Aura)',
+  si_med_ten_or_m:  'Auto Res - First Aid Tenants Morning (Oriana)',
+  si_med_vis_fl_m:  'Auto Res - First Aid Visitors Morning (FLA)',
+  si_med_vis_au_m:  'Auto Res - First Aid Visitors Morning (Aura)',
+  si_med_vis_or_m:  'Auto Res - First Aid Visitors Morning (Oriana)',
+  si_med_sp_au_m:   'Auto Res - First Aid S.P Morning (Aura)',
+  si_inj_own_m:     'Auto Res - Injury Owners Morning',
+  si_inj_ten_m:     'Auto Res - Injury Tenants Morning',
+  si_inj_vis_m:     'Auto Res - Injury Visitors Morning',
+  si_inj_sp_m:      'Auto Res - Injury S.P Morning',
+
+  // ── Security Incidents — Night Shift ──
+  si_med_own_or_n:  'Auto Res - First Aid Owners Night (Oriana)',
+  si_night_others:  'Auto Res - First Aid Others Night',
+
+  // ── Occupancy ──
+  fl_sold:   'FLA - Sold Units',
+  fl_occ:    'FLA - Occupant Units',
+  au_sold:   'Aura - Sold Units',
+  au_occ:    'Aura - Occupant Units',
+  or_sold:   'Oriana - Sold Units',
+  or_occ:    'Oriana - Occupant Units',
+  non_occ:   'All - Non-Occupant Units',
+  fit_out:   'All - Fit Out Units',
+  no_works:  'All - No Works Units',
+  residents: 'All - Total Residents',
+};
+
+async function exportCSV(){
+  const hist=await getHistory();
+  if(!hist.length){alert('No weeks to export');return;}
+  const cols=['_label',...FIELDS];
+  // Use human-readable headers, fallback to field ID if not mapped
+  const headers=cols.map(k=>COL_NAMES[k]||k);
+  const rows=hist.map(w=>cols.map(k=>{
+    const val=w[k]??'';
+    // Wrap in quotes if value contains comma
+    return String(val).includes(',')?`"${val}"`:val;
+  }).join(','));
+  const csv=[headers.join(','),...rows].join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='CFC_Dashboard_History.csv'; a.click();
+}
+
+// ── RESET ─────────────────────────────────────────────────────────
+
+
+// ── SUMMARY TABLE ─────────────────────────────────────────────────
+const ROWS=[
+  ['Security Shortage','fl_short','au_short','or_short'],
+  ['Security Attendance','fl_att','au_att','or_att'],
+  ['Maintenances','fl_maint','au_maint','or_maint'],
+  ['Thanks Letters','fl_thanks','au_thanks','or_thanks'],
+  ['Complaint','fl_comp','au_comp','or_comp'],
+  ['Complaint vs Security','fl_comp_sec','au_comp_sec','or_comp_sec'],
+  ['Services & Requests','fl_svc','au_svc','or_svc'],
+  ['Staff Workers','fl_staff','au_staff','or_staff'],
+  ['Units Workers','fl_unit_wrk','au_unit_wrk','or_unit_wrk'],
+  ['Night Workers','fl_night','au_night','or_night'],
+  ['Cars Entry','fl_cars','au_cars','or_cars'],
+  ['Delivery','fl_delivery','au_delivery','or_delivery'],
+  ['Uber','fl_uber','au_uber','or_uber'],
+  ['Units Visitors','fl_unit_vis','au_unit_vis','or_unit_vis'],
+  ['VIP Visitors','fl_vip','au_vip','or_vip'],
+  ['New Tenants','fl_new_ten','au_new_ten','or_new_ten'],
+  ['Opened Cars','fl_opened_cars','au_opened_cars','or_opened_cars'],
+  ['Open Apartment','fl_open_apt','au_open_apt','or_open_apt'],
+  ['Unauthorized Entry','fl_unauth','au_unauth','or_unauth'],
+  ['Banned Visitors','fl_banned','au_banned','or_banned'],
+  ['Non-Repetition Decl.','fl_nonrep','au_nonrep','or_nonrep'],
+  ['Exclusion Declaration','fl_excl','au_excl','or_excl'],
+  ['Reconciliation Decl.','fl_recon','au_recon','or_recon'],
+  ['Permits','fl_permits','au_permits','or_permits'],
+  ['Received Lost Items','fl_lost_rcv','au_lost_rcv','or_lost_rcv'],
+  ['Delivered Lost Items','fl_lost_del','au_lost_del','or_lost_del'],
+  ['Owners Violations','fl_own_viol','au_own_viol','or_own_viol'],
+  ['Tenants Violations','fl_ten_viol','au_ten_viol','or_ten_viol'],
+  ['Visitors Violations','fl_vis_viol','au_vis_viol','or_vis_viol'],
+  ['Honoring','fl_honor','au_honor','or_honor'],
+  ['Trips','fl_trips','au_trips','or_trips'],
+  ['Activity','fl_activity','au_activity','or_activity'],
+  ['Events','fl_events','au_events','or_events'],
+];
+
+function buildSummaryTable(){
+  const tbody=el('summaryBody');
+  tbody.innerHTML=ROWS.map(([lbl,fl,au,or])=>{
+    const fv=v(fl),av=v(au),ov=v(or),tot=fv+av+ov;
+    return`<tr>
+      <td><strong>${lbl}</strong></td>
+      <td>${fv.toLocaleString()}</td>
+      <td>${av.toLocaleString()}</td>
+      <td>${ov.toLocaleString()}</td>
+      <td class="total-col">${tot.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── KPI CARDS ─────────────────────────────────────────────────────
+function buildKPIs(){
+  const totalAtt=sum('fl_att','au_att','or_att');
+  const totalAsgn=sum('fl_asgn','au_asgn','or_asgn');
+  const totalOcc=sum('fl_occ','au_occ','or_occ');
+  const totalSold=sum('fl_sold','au_sold','or_sold');
+  const totalWrk=sum('fl_staff','au_staff','or_staff','fl_unit_wrk','au_unit_wrk','or_unit_wrk');
+  const totalNew=sum('fl_new_ten','au_new_ten','or_new_ten');
+  const totalPermits=sum('fl_permits','au_permits','or_permits');
+  const totalUnauth=sum('fl_unauth','au_unauth','or_unauth');
+  const totalComp=sum('fl_comp','au_comp','or_comp');
+  const totalViol=sum('fl_own_viol','au_own_viol','or_own_viol','fl_ten_viol','au_ten_viol','or_ten_viol');
+  const totalMaint=sum('fl_maint','au_maint','or_maint');
+  const totalShort=sum('fl_short','au_short','or_short');
+  const attR=totalAsgn>0?(totalAtt/totalAsgn*100).toFixed(1):0;
+  const occR=totalSold>0?(totalOcc/totalSold*100).toFixed(1):0;
+
+  const lm={g:'● Good',y:'● Average',r:'● Critical'};
+  const kpis=[
+    {lbl:'Attendance Rate',   val:attR+'%',   s:st(+attR,85,75),     sub:`${totalAtt.toLocaleString()} / ${totalAsgn.toLocaleString()}`},
+    {lbl:'Security Shortage', val:totalShort.toLocaleString(), s:st(totalShort,200,400,false), sub:'Total shortage'},
+    {lbl:'Occupancy Rate',    val:occR+'%',   s:st(+occR,70,50),     sub:`${totalOcc} / ${totalSold} units`},
+    {lbl:'Total Workers',     val:totalWrk.toLocaleString(), s:st(totalWrk,10000,8000), sub:'Gate throughput'},
+    {lbl:'New Tenants',       val:totalNew,   s:st(totalNew,40,20),  sub:'This week'},
+    {lbl:'Permits Issued',    val:totalPermits, s:st(totalPermits,250,150), sub:'This week'},
+    {lbl:'Unauthorized Entry',val:totalUnauth, s:st(totalUnauth,30,60,false), sub:'All compounds'},
+    {lbl:'Violations',        val:totalViol,  s:st(totalViol,10,30,false), sub:'Owners + Tenants'},
+    {lbl:'Complaints',        val:totalComp,  s:st(totalComp,2,5,false), sub:'Resident complaints'},
+    {lbl:'Maintenances',      val:totalMaint, s:st(totalMaint,30,60,false), sub:'All compounds'},
+    {lbl:'Total Residents',   val:v('residents').toLocaleString(), s:st(v('residents'),3500,2500), sub:'3 compounds'},
+    {lbl:'Total Cars (Gate)', val:v('g_total_cars').toLocaleString(), s:'g', sub:'Companies gate'},
+  ];
+  el('kpiGrid').innerHTML=kpis.map(k=>`
+    <div class="kpi-card ${k.s}">
+      <div class="kpi-lbl">${k.lbl}</div>
+      <div class="kpi-val">${k.val}</div>
+      <div class="kpi-st ${k.s}">${lm[k.s]}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────
+let charts={};
+function destroyAll(){ Object.values(charts).forEach(c=>c.destroy()); charts={}; }
+
+const baseOpts={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false}},
+  scales:{
+    x:{grid:{display:false},ticks:{color:'#64748B',font:{size:10}}},
+    y:{grid:{color:'rgba(255,255,255,0.05)'},ticks:{color:'#64748B',font:{size:10}}}
+  }
+};
+
+function buildCharts(){
+  destroyAll();
+  const L3=['Festival Living','Aura','Oriana'];
+
+  charts.sec=new Chart(el('secChart'),{type:'bar',
+    data:{labels:L3,datasets:[
+      {label:'Attendance',data:[v('fl_att'),v('au_att'),v('or_att')],backgroundColor:C.blue,borderRadius:6,borderSkipped:false},
+      {label:'Shortage',  data:[v('fl_short'),v('au_short'),v('or_short')],backgroundColor:C.red,borderRadius:6,borderSkipped:false}]},
+    options:baseOpts});
+
+  charts.work=new Chart(el('workChart'),{type:'bar',
+    data:{labels:L3,datasets:[
+      {label:'Staff',data:[v('fl_staff'),v('au_staff'),v('or_staff')],backgroundColor:C.green,borderRadius:5,borderSkipped:false},
+      {label:'Units',data:[v('fl_unit_wrk'),v('au_unit_wrk'),v('or_unit_wrk')],backgroundColor:C.blue,borderRadius:5,borderSkipped:false},
+      {label:'Night',data:[v('fl_night'),v('au_night'),v('or_night')],backgroundColor:C.purple,borderRadius:5,borderSkipped:false}]},
+    options:{...baseOpts,plugins:{legend:{display:true,labels:{color:'#94A3B8',font:{size:10},boxWidth:10}}}}});
+
+  charts.cars=new Chart(el('carsChart'),{type:'bar',
+    data:{labels:L3,datasets:[
+      {label:'Cars Entry',   data:[v('fl_cars'),v('au_cars'),v('or_cars')],backgroundColor:C.blue,borderRadius:5,borderSkipped:false},
+      {label:'Delivery',     data:[v('fl_delivery'),v('au_delivery'),v('or_delivery')],backgroundColor:C.amber,borderRadius:5,borderSkipped:false},
+      {label:'Uber',         data:[v('fl_uber'),v('au_uber'),v('or_uber')],backgroundColor:C.purple,borderRadius:5,borderSkipped:false},
+      {label:'Unit Visitors',data:[v('fl_unit_vis'),v('au_unit_vis'),v('or_unit_vis')],backgroundColor:C.green,borderRadius:5,borderSkipped:false}]},
+    options:{...baseOpts,plugins:{legend:{display:true,labels:{color:'#94A3B8',font:{size:10},boxWidth:10}}}}});
+
+  charts.viol=new Chart(el('violChart'),{type:'bar',
+    data:{labels:L3,datasets:[
+      {label:'Unauthorized Entry',data:[v('fl_unauth'),v('au_unauth'),v('or_unauth')],backgroundColor:C.red,borderRadius:5,borderSkipped:false},
+      {label:'Banned Visitors',   data:[v('fl_banned'),v('au_banned'),v('or_banned')],backgroundColor:C.amber,borderRadius:5,borderSkipped:false},
+      {label:'Owner Violations',  data:[v('fl_own_viol'),v('au_own_viol'),v('or_own_viol')],backgroundColor:C.purple,borderRadius:5,borderSkipped:false}]},
+    options:{...baseOpts,plugins:{legend:{display:true,labels:{color:'#94A3B8',font:{size:10},boxWidth:10}}}}});
+
+  const rc=r=>+r>=85?C.green:+r>=75?C.amber:C.red;
+  const flAR=(v('fl_asgn')>0?v('fl_att')/v('fl_asgn')*100:0).toFixed(1);
+  const auAR=(v('au_asgn')>0?v('au_att')/v('au_asgn')*100:0).toFixed(1);
+  const orAR=(v('or_asgn')>0?v('or_att')/v('or_asgn')*100:0).toFixed(1);
+  charts.attRate=new Chart(el('attRateChart'),{type:'bar',
+    data:{labels:L3,datasets:[{data:[+flAR,+auAR,+orAR],backgroundColor:[rc(flAR),rc(auAR),rc(orAR)],borderRadius:6,borderSkipped:false}]},
+    options:{...baseOpts,scales:{...baseOpts.scales,y:{...baseOpts.scales.y,max:100,ticks:{callback:v=>v+'%',color:'#64748B',font:{size:10}}}}}});
+
+  const oc=r=>+r>=70?C.green:+r>=50?C.amber:C.red;
+  const flOR=(v('fl_sold')>0?v('fl_occ')/v('fl_sold')*100:0).toFixed(1);
+  const auOR=(v('au_sold')>0?v('au_occ')/v('au_sold')*100:0).toFixed(1);
+  const orOR=(v('or_sold')>0?v('or_occ')/v('or_sold')*100:0).toFixed(1);
+  charts.occRate=new Chart(el('occRateChart'),{type:'bar',
+    data:{labels:L3,datasets:[{data:[+flOR,+auOR,+orOR],backgroundColor:[oc(flOR),oc(auOR),oc(orOR)],borderRadius:6,borderSkipped:false}]},
+    options:{...baseOpts,scales:{...baseOpts.scales,y:{...baseOpts.scales.y,max:100,ticks:{callback:v=>v+'%',color:'#64748B',font:{size:10}}}}}});
+
+  charts.comm=new Chart(el('commChart'),{type:'bar',
+    data:{labels:['New Tenants','Permits','Maintenances'],
+      datasets:[{data:[sum('fl_new_ten','au_new_ten','or_new_ten'),sum('fl_permits','au_permits','or_permits'),sum('fl_maint','au_maint','or_maint')],
+        backgroundColor:[C.green,C.blue,C.amber],borderRadius:6,borderSkipped:false}]},
+    options:baseOpts});
+
+  charts.occ=new Chart(el('occChart'),{type:'doughnut',
+    data:{labels:['Occupant','Non-Occupant','Fit Out','No Works'],
+      datasets:[{data:[v('fl_occ')+v('au_occ')+v('or_occ'),v('non_occ'),v('fit_out'),v('no_works')],
+        backgroundColor:[C.blue,C.red,C.amber,C.gray],borderWidth:3,borderColor:'#141B2D'}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,position:'right',labels:{color:'#94A3B8',font:{size:10},boxWidth:10}}},
+      cutout:'60%'
+    }});
+
+  charts.gateWrk=new Chart(el('gateWrkChart'),{type:'bar',
+    data:{labels:['Egyptian Workers','Foreign Workers','Worker Kit'],
+      datasets:[{data:[v('g_egy_wrk'),v('g_for_wrk'),v('g_worker_kit')],
+        backgroundColor:[C.navy,C.green,C.amber],borderRadius:6,borderSkipped:false}]},
+    options:baseOpts});
+
+  renderTrend();
+}
+
+async function renderTrend(){
+  if(charts.trend){charts.trend.destroy();delete charts.trend;}
+  const hist=await getHistory();
+  const sec=el('trendSection');
+  if(hist.length<2){sec.style.display='none';return;}
+  sec.style.display='block';
+  const labels=[...hist].reverse().map(w=>w._label);
+  const attR=[...hist].reverse().map(w=>{
+    const t=(w.fl_att||0)+(w.au_att||0)+(w.or_att||0);
+    const a=(w.fl_asgn||0)+(w.au_asgn||0)+(w.or_asgn||0);
+    return a>0?+(t/a*100).toFixed(1):0;
+  });
+  const occR=[...hist].reverse().map(w=>{
+    const o=(w.fl_occ||0)+(w.au_occ||0)+(w.or_occ||0);
+    const s=(w.fl_sold||0)+(w.au_sold||0)+(w.or_sold||0);
+    return s>0?+(o/s*100).toFixed(1):0;
+  });
+  charts.trend=new Chart(el('trendChart'),{type:'line',
+    data:{labels,datasets:[
+      {label:'Attendance Rate %',data:attR,borderColor:C.blue,backgroundColor:'rgba(59,130,246,0.08)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:C.blue,borderWidth:2.5},
+      {label:'Occupancy Rate %', data:occR,borderColor:C.green,backgroundColor:'rgba(16,185,129,0.08)',fill:true,tension:.35,pointRadius:5,pointBackgroundColor:C.green,borderWidth:2.5}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:true,labels:{color:'#94A3B8',font:{size:11},boxWidth:12,usePointStyle:true}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#64748B',font:{size:10}}},
+        y:{max:100,grid:{color:'rgba(255,255,255,0.05)'},ticks:{callback:v=>v+'%',color:'#64748B',font:{size:10}}}
+      }
+    }});
+}
+
+async function rebuildAll(){ buildKPIs(); buildSummaryTable(); buildCharts(); }
+
+async function doReset(){
+  FIELDS.forEach(id=>{ const inp=el(id); if(inp){inp.value='0';inp.classList.remove('dirty');} });
+  el('weekLabel').value='18–24 April 2026';
+  await saveCurrent(); rebuildAll(); updateHeader();
+  el('resetModal').classList.remove('open');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+let _myName='';
+async function init(){
+  // Auth check — don't start app until user is logged in
+  const session = await authGetSession();
+  if(!session){
+    document.getElementById('authOverlay').classList.remove('hidden');
+    return;
+  }
+  // Valid session — start app
+  _myName = session.name;
+  startApp();
+}
+init();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js')
+    .then(()=>console.log('CFC SW registered'))
+    .catch(e=>console.warn('SW error',e));
+}
+</script>
+
+<!-- ══════════ AUTH SYSTEM SCRIPT ══════════ -->
+<script>
+// ── ADMIN CONFIG ─────────────────────────────────────────────────
+// Change this to your email to be the admin
+const ADMIN_EMAIL = 'admin@cfc.com';
+
+// Keys in GAS/IndexedDB
+const K_USERS   = 'cfc:auth:users';    // {email: {name,passHash,status,createdAt}}
+const K_SESSION = 'cfc:auth:session';  // {email,name,passHash} stored locally only
+
+// ── SIMPLE HASH (not cryptographic but good enough for this use-case) ──
+async function hashPass(pass){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cfc_salt_'+pass));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ── SESSION (localStorage only — per device) ──────────────────────
+function authGetSession(){
+  try{
+    const s = localStorage.getItem('cfc:session');
+    return s ? JSON.parse(s) : null;
+  }catch(e){return null;}
+}
+function authSetSession(data){
+  localStorage.setItem('cfc:session', JSON.stringify(data));
+}
+function authClearSession(){
+  localStorage.removeItem('cfc:session');
+}
+
+// ── USERS DB (stored in GAS Sheets + local cache) ─────────────────
+async function getUsers(){
+  const u = await sharedGet(K_USERS);
+  return (u && typeof u === 'object') ? u : {};
+}
+async function putUsers(u){ await sharedSet(K_USERS, u); }
+
+// ── AUTH UI ───────────────────────────────────────────────────────
+function showAuthTab(tab){
+  document.getElementById('loginForm').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('pendingScreen').style.display= tab==='pending'  ? '' : 'none';
+  const tabs = document.getElementById('authTabs').querySelectorAll('.auth-tab');
+  tabs[0].classList.toggle('active', tab==='login');
+  tabs[1].classList.toggle('active', tab==='register');
+  setAuthMsg('','');
+}
+function setAuthMsg(type, text){
+  const el = document.getElementById('authMsg');
+  el.className = 'auth-msg' + (type ? ' '+type : '');
+  el.textContent = text;
+  el.style.display = text ? 'block' : 'none';
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────────
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('loginPass').value;
+  if(!email||!pass){ setAuthMsg('error','Please enter email and password'); return; }
+
+  setAuthMsg('info','Signing in…');
+  const users = await getUsers();
+
+  // Auto-create admin account on first login if no users at all
+  if(Object.keys(users).length===0 && email===ADMIN_EMAIL){
+    const h = await hashPass(pass);
+    users[email] = {name:'Admin', passHash:h, status:'active', role:'admin', createdAt:Date.now()};
+    await putUsers(users);
+    authSetSession({email, name:'Admin', role:'admin'});
+    finishLogin({email, name:'Admin', role:'admin'});
+    return;
+  }
+
+  const user = users[email];
+  if(!user){ setAuthMsg('error','No account found with this email'); return; }
+  if(user.status==='pending'){ setAuthMsg('error','Your access request is still pending approval'); return; }
+  if(user.status==='rejected'){ setAuthMsg('error','Your access has been revoked. Contact admin.'); return; }
+
+  const h = await hashPass(pass);
+  if(h !== user.passHash){ setAuthMsg('error','Wrong password'); return; }
+
+  authSetSession({email, name:user.name, role:user.role||'user'});
+  finishLogin({email, name:user.name, role:user.role||'user'});
+}
+
+// ── REGISTER ─────────────────────────────────────────────────────
+async function doRegister(){
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('regPass').value;
+  if(!name||!email||!pass){ setAuthMsg('error','Please fill all fields'); return; }
+  if(pass.length<6){ setAuthMsg('error','Password must be at least 6 characters'); return; }
+
+  setAuthMsg('info','Sending request…');
+  const users = await getUsers();
+  if(users[email]){ setAuthMsg('error','This email already has an account'); return; }
+
+  const h = await hashPass(pass);
+  users[email] = {name, passHash:h, status:'pending', role:'user', createdAt:Date.now()};
+  await putUsers(users);
+
+  document.getElementById('pendingId').textContent = email;
+  showAuthTab('pending');
+  document.getElementById('pendingScreen').style.display = 'block';
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('registerForm').style.display = 'none';
+}
+
+// ── FINISH LOGIN ──────────────────────────────────────────────────
+function finishLogin(session){
+  document.getElementById('authOverlay').classList.add('hidden');
+  _myName = session.name;
+  if(session.role==='admin'){
+    document.getElementById('adminBtn').style.display = '';
+  }
+  startApp();
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────────
+function doLogout(){
+  if(!confirm('Sign out?')) return;
+  authClearSession();
+  location.reload();
+}
+
+// ── ADMIN PANEL ───────────────────────────────────────────────────
+function openAdmin(){
+  document.getElementById('adminPanel').classList.add('open');
+  renderAdminPanel();
+}
+function closeAdmin(){
+  document.getElementById('adminPanel').classList.remove('open');
+}
+
+async function renderAdminPanel(){
+  const users = await getUsers();
+  const pending = Object.entries(users).filter(([,u])=>u.status==='pending');
+  const active  = Object.entries(users).filter(([,u])=>u.status==='active');
+
+  // Pending list
+  const pEl = document.getElementById('pendingList');
+  if(!pending.length){
+    pEl.innerHTML='<p style="color:var(--text3);font-size:13px">No pending requests 🎉</p>';
+  } else {
+    pEl.innerHTML=`<table class="admin-table"><thead><tr>
+      <th>Name</th><th>Email</th><th>Requested</th><th>Actions</th>
+    </tr></thead><tbody>${pending.map(([email,u])=>`
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td style="color:var(--text2)">${email}</td>
+        <td style="color:var(--text3)">${new Date(u.createdAt).toLocaleDateString('en-GB')}</td>
+        <td>
+          <button class="btn btn-success" style="font-size:11px;padding:5px 12px" onclick="approveUser('${email}')">✓ Approve</button>
+          <button class="btn btn-danger" style="font-size:11px;padding:5px 12px;margin-left:6px" onclick="rejectUser('${email}')">✕ Reject</button>
+        </td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+
+  // Active list
+  const aEl = document.getElementById('activeList');
+  if(!active.length){
+    aEl.innerHTML='<p style="color:var(--text3);font-size:13px">No active users yet</p>';
+  } else {
+    aEl.innerHTML=`<table class="admin-table"><thead><tr>
+      <th>Name</th><th>Email</th><th>Role</th><th>Added</th><th>Action</th>
+    </tr></thead><tbody>${active.map(([email,u])=>`
+      <tr>
+        <td><strong>${u.name}</strong></td>
+        <td style="color:var(--text2)">${email}</td>
+        <td><span class="status-badge ${u.role==='admin'?'s-pending':'s-active'}">${u.role||'user'}</span></td>
+        <td style="color:var(--text3)">${new Date(u.createdAt).toLocaleDateString('en-GB')}</td>
+        <td>${u.role!=='admin'?`<button class="btn btn-danger" style="font-size:11px;padding:5px 12px" onclick="revokeUser('${email}')">🗑 Remove</button>`:'<span style="color:var(--text3);font-size:11px">Admin</span>'}</td>
+      </tr>`).join('')}</tbody></table>`;
+  }
+}
+
+async function approveUser(email){
+  const users = await getUsers();
+  if(!users[email]) return;
+  users[email].status = 'active';
+  await putUsers(users);
+  renderAdminPanel();
+}
+async function rejectUser(email){
+  if(!confirm(`Reject request from ${email}?`)) return;
+  const users = await getUsers();
+  delete users[email];
+  await putUsers(users);
+  renderAdminPanel();
+}
+async function revokeUser(email){
+  if(!confirm(`Remove ${email}? They will lose access immediately.`)) return;
+  const users = await getUsers();
+  delete users[email];
+  await putUsers(users);
+  renderAdminPanel();
+}
+async function addUserManually(){
+  const name  = document.getElementById('addName').value.trim();
+  const email = document.getElementById('addEmail').value.trim().toLowerCase();
+  const pass  = document.getElementById('addPass').value;
+  const msgEl = document.getElementById('addMsg');
+  msgEl.style.display='none';
+  if(!name||!email||!pass){ msgEl.className='auth-msg error'; msgEl.textContent='Fill all fields'; msgEl.style.display='block'; return; }
+
+  const users = await getUsers();
+  if(users[email]){ msgEl.className='auth-msg error'; msgEl.textContent='Email already exists'; msgEl.style.display='block'; return; }
+
+  const h = await hashPass(pass);
+  users[email] = {name, passHash:h, status:'active', role:'user', createdAt:Date.now()};
+  await putUsers(users);
+  document.getElementById('addName').value='';
+  document.getElementById('addEmail').value='';
+  document.getElementById('addPass').value='';
+  msgEl.className='auth-msg success'; msgEl.textContent=`✓ ${name} added successfully`; msgEl.style.display='block';
+  renderAdminPanel();
+}
+
+// ── START APP (original init logic) ──────────────────────────────
+async function startApp(){
+  el('userNameBadge').textContent='👤 '+_myName;
+  setSyncStatus('syncing','Loading saved data…');
+  await loadCurrent();
+  updateHeader();
+  setupAutoSave();
+  rebuildAll();
+  setSyncStatus('synced','Data loaded ✓');
+  setTimeout(()=>setSyncStatus('live', _gasConfigured() ? '⚡ Live Sync ON' : '⚡ Offline Ready ✓'),2000);
+  pollForUpdates();
+}
+</script>
+</body>
+</html>
